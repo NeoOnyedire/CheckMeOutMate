@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Chessboard } from 'react-chessboard';
-import { Trophy, Lightbulb, SkipForward, RotateCcw, ChevronDown } from 'lucide-react';
+import { Trophy, Lightbulb, SkipForward, RotateCcw, ChevronDown, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useChessEngine } from '@/hooks/useChessEngine';
 import type { Difficulty } from '@/types';
@@ -24,6 +24,7 @@ export const ChessGate = ({ onComplete }: ChessGateProps) => {
     turn,
     isThinking,
     suggestedMove,
+    isHintLoading,
     makePlayerMove,
     showSuggestedMove,
     resetGame,
@@ -76,12 +77,28 @@ export const ChessGate = ({ onComplete }: ChessGateProps) => {
   const darkSquareStyle = { backgroundColor: '#b58863' };
   const lightSquareStyle = { backgroundColor: '#f0d9b5' };
 
-  // Convert suggested move to arrow format
+  // Convert suggested move to arrow format (kept for boards/versions where
+  // this is supported)
   const arrows = suggestedMove ? [{
     startSquare: suggestedMove.from,
     endSquare: suggestedMove.to,
     color: 'rgb(129, 182, 76)',
   }] : [];
+
+  // Reliable fallback: highlight the from/to squares directly. This doesn't
+  // depend on the chessboard library's arrow-drawing API, so the hint is
+  // always visible even if `arrows` isn't wired up the way a given
+  // react-chessboard version expects.
+  const hintSquareStyles = suggestedMove ? {
+    [suggestedMove.from]: {
+      backgroundColor: 'rgba(129, 182, 76, 0.55)',
+      boxShadow: 'inset 0 0 0 3px rgba(129, 182, 76, 0.9)',
+    },
+    [suggestedMove.to]: {
+      backgroundColor: 'rgba(129, 182, 76, 0.35)',
+      boxShadow: 'inset 0 0 0 3px rgba(129, 182, 76, 0.6)',
+    },
+  } : {};
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-[#1a1a2e] via-[#16213e] to-[#0f0f23] flex flex-col items-center justify-center p-4">
@@ -210,12 +227,24 @@ export const ChessGate = ({ onComplete }: ChessGateProps) => {
                 lightSquareStyle,
                 allowDrawingArrows: true,
                 arrows,
+                squareStyles: hintSquareStyles,
               }}
             />
 
             {/* Suggested Move Indicator */}
             <AnimatePresence>
-              {suggestedMove && (
+              {isHintLoading && (
+                <motion.div
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0 }}
+                  className="absolute -bottom-12 left-1/2 -translate-x-1/2 bg-white/10 text-white px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap flex items-center gap-2"
+                >
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                  Thinking of a hint...
+                </motion.div>
+              )}
+              {!isHintLoading && suggestedMove && (
                 <motion.div
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
@@ -294,10 +323,15 @@ export const ChessGate = ({ onComplete }: ChessGateProps) => {
               <>
                 <Button
                   onClick={showSuggestedMove}
+                  disabled={isHintLoading}
                   variant="outline"
-                  className="flex items-center gap-2 bg-white/5 border-white/20 text-gray-300 hover:bg-white/10 hover:text-white"
+                  className="flex items-center gap-2 bg-white/5 border-white/20 text-gray-300 hover:bg-white/10 hover:text-white disabled:opacity-60"
                 >
-                  <Lightbulb className="w-4 h-4" />
+                  {isHintLoading ? (
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                  ) : (
+                    <Lightbulb className="w-4 h-4" />
+                  )}
                   Show Hint
                 </Button>
                 <Button

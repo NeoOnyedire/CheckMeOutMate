@@ -271,6 +271,11 @@ export const useChessEngine = (difficulty: Difficulty = 'medium') => {
   const [history, setHistory] = useState<string[]>([]);
   const [isThinking, setIsThinking] = useState(false);
   const [suggestedMove, setSuggestedMove] = useState<Move | null>(null);
+  const [isHintLoading, setIsHintLoading] = useState(false);
+
+  // Guards against a hint (or reset) racing with an in-flight computation
+  // (e.g. clicking "Try Again" while a hint or AI move is still being solved).
+  const requestIdRef = useRef(0);
 
   const updateGameState = useCallback(() => {
     const game = gameRef.current;
@@ -298,6 +303,7 @@ export const useChessEngine = (difficulty: Difficulty = 'medium') => {
   const makeAIMove = useCallback(async (): Promise<boolean> => {
     if (gameRef.current.turn() !== 'b' || isGameOver) return false;
 
+    const requestId = ++requestIdRef.current;
     setIsThinking(true);
     const delay = difficulty === 'hard' ? 0 : 300 + Math.random() * 400;
     await new Promise(resolve => setTimeout(resolve, delay));
@@ -305,6 +311,12 @@ export const useChessEngine = (difficulty: Difficulty = 'medium') => {
     const bestMove = difficulty === 'hard'
       ? await getStockfishMove(gameRef.current) ?? getBestMove(gameRef.current, difficulty)
       : getBestMove(gameRef.current, difficulty);
+
+    // If a reset happened while we were thinking, don't apply a stale move.
+    if (requestId !== requestIdRef.current) {
+      setIsThinking(false);
+      return false;
+    }
 
     setIsThinking(false);
     if (bestMove) return makeMove(bestMove);
@@ -316,17 +328,39 @@ export const useChessEngine = (difficulty: Difficulty = 'medium') => {
     return moves.map(m => m.to);
   }, []);
 
-  // Hint uses the same difficulty the player is playing against
+  // Hint uses a capped depth so it never triggers the same (potentially
+  // multi-second) full-width search as the "hard" AI opponent, which would
+  // otherwise block the main thread and make the button look unresponsive.
+  // The computation is also deferred a tick so a loading state can render
+  // first, and results are dropped if the game was reset in the meantime.
   const showSuggestedMove = useCallback(() => {
-    const hint = getBestMove(gameRef.current, difficulty);
-    setSuggestedMove(hint);
-    setTimeout(() => setSuggestedMove(null), 3000);
+    if (gameRef.current.isGameOver()) return;
+
+    const requestId = ++requestIdRef.current;
+    const hintDifficulty: Difficulty = difficulty === 'hard' ? 'medium' : difficulty;
+
+    setIsHintLoading(true);
+    setSuggestedMove(null);
+
+    window.setTimeout(() => {
+      if (requestId !== requestIdRef.current) return; // superseded (e.g. reset)
+
+      const hint = getBestMove(gameRef.current, hintDifficulty);
+      setIsHintLoading(false);
+      setSuggestedMove(hint);
+
+      window.setTimeout(() => {
+        setSuggestedMove(prev => (requestId === requestIdRef.current ? null : prev));
+      }, 3000);
+    }, 0);
   }, [difficulty]);
 
   const resetGame = useCallback(() => {
+    requestIdRef.current++; // invalidate any in-flight hint/AI computation
     gameRef.current.reset();
     updateGameState();
     setSuggestedMove(null);
+    setIsHintLoading(false);
   }, [updateGameState]);
 
   const undoMove = useCallback(() => {
@@ -350,6 +384,7 @@ export const useChessEngine = (difficulty: Difficulty = 'medium') => {
     history,
     isThinking,
     suggestedMove,
+    isHintLoading,
     makePlayerMove,
     makeAIMove,
     getLegalMoves,
