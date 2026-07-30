@@ -217,52 +217,105 @@ const uciToMove = (uciMove: string): Move | null => {
   return { from: uciMove.slice(0, 2), to: uciMove.slice(2, 4), promotion: uciMove[4] };
 };
 
-const getStockfishMove = (game: Chess): Promise<Move | null> => {
-  return new Promise((resolve) => {
-    if (typeof Worker === 'undefined') { resolve(null); return; }
+// A single Stockfish worker is created lazily and kept alive for the whole
+// game rather than being spawned and torn down (including a full wasm
+// reload + UCI handshake) on every single "hard mode" move.
+//
+// Requests are serialized through `queueRef` so there is never more than one
+// outstanding `go` command at a time — that guarantees an incoming
+// `bestmove` line is always unambiguously the answer to the currently
+// active request, without needing to correlate ids over the UCI protocol
+// (which doesn't support that natively).
+const useStockfishWorker = () => {
+  const workerRef = useRef<Worker | null>(null);
+  const readyRef = useRef<Promise<void> | null>(null);
+  const currentResolveRef = useRef<((move: Move | null) => void) | null>(null);
+  const queueRef = useRef<Promise<unknown>>(Promise.resolve());
 
-    const worker = new Worker(getStockfishWorkerUrl());
-    let resolved = false;
+  const ensureWorker = useCallback((): { worker: Worker; ready: Promise<void> } | null => {
+    if (typeof Worker === 'undefined') return null;
 
-    const cleanup = (move: Move | null) => {
-      if (resolved) return;
-      resolved = true;
-      worker.terminate();
-      resolve(move);
-    };
+    if (!workerRef.current) {
+      const worker = new Worker(getStockfishWorkerUrl());
+      workerRef.current = worker;
 
-    const timeoutId = window.setTimeout(() => cleanup(null), 3000);
+      readyRef.current = new Promise<void>((resolveReady) => {
+        worker.onmessage = (event: MessageEvent<string>) => {
+          const line = event.data;
+          if (line === 'uciok') {
+            worker.postMessage('setoption name Skill Level value 20');
+            worker.postMessage('setoption name UCI_LimitStrength value false');
+            worker.postMessage('setoption name Threads value 1');
+            worker.postMessage('setoption name Hash value 16');
+            worker.postMessage('isready');
+            return;
+          }
+          if (line === 'readyok') {
+            resolveReady();
+            return;
+          }
+          if (line.startsWith('bestmove')) {
+            const resolve = currentResolveRef.current;
+            currentResolveRef.current = null;
+            resolve?.(uciToMove(line.split(' ')[1]));
+          }
+        };
+        worker.onerror = () => {
+          const resolve = currentResolveRef.current;
+          currentResolveRef.current = null;
+          resolve?.(null);
+        };
+        worker.postMessage('uci');
+      });
+    }
 
-    worker.onmessage = (event: MessageEvent<string>) => {
-      const line = event.data;
-      if (line === 'uciok') {
-        worker.postMessage('setoption name Skill Level value 20');
-        worker.postMessage('setoption name UCI_LimitStrength value false');
-        worker.postMessage('setoption name Threads value 1');
-        worker.postMessage('setoption name Hash value 16');
-        worker.postMessage('isready');
-        return;
-      }
-      if (line === 'readyok') {
-        worker.postMessage(`position fen ${game.fen()}`);
+    return { worker: workerRef.current, ready: readyRef.current! };
+  }, []);
+
+  const search = useCallback((game: Chess): Promise<Move | null> => {
+    const instance = ensureWorker();
+    if (!instance) return Promise.resolve(null);
+    const { worker, ready } = instance;
+    const fen = game.fen();
+
+    const task = queueRef.current.then(async () => {
+      await ready;
+      return new Promise<Move | null>((resolve) => {
+        currentResolveRef.current = resolve;
+        worker.postMessage(`position fen ${fen}`);
         worker.postMessage('go movetime 400 depth 12');
-        return;
-      }
-      if (line.startsWith('bestmove')) {
-        window.clearTimeout(timeoutId);
-        cleanup(uciToMove(line.split(' ')[1]));
-      }
-    };
 
-    worker.onerror = () => { window.clearTimeout(timeoutId); cleanup(null); };
-    worker.postMessage('uci');
-  });
+        window.setTimeout(() => {
+          if (currentResolveRef.current === resolve) {
+            currentResolveRef.current = null;
+            resolve(null);
+          }
+        }, 3000);
+      });
+    });
+
+    // Keep the queue alive even if this particular request errors/times out,
+    // so a bad request doesn't permanently jam future searches.
+    queueRef.current = task.catch(() => undefined);
+    return task;
+  }, [ensureWorker]);
+
+  const terminate = useCallback(() => {
+    workerRef.current?.terminate();
+    workerRef.current = null;
+    readyRef.current = null;
+    currentResolveRef.current = null;
+    queueRef.current = Promise.resolve();
+  }, []);
+
+  return { search, terminate };
 };
 
 // ─── Hook ─────────────────────────────────────────────────────────────────────
 
 export const useChessEngine = (difficulty: Difficulty = 'medium') => {
   const gameRef = useRef(new Chess());
+  const stockfish = useStockfishWorker();
   const [fen, setFen] = useState(gameRef.current.fen());
   const [isGameOver, setIsGameOver] = useState(false);
   const [isCheckmate, setIsCheckmate] = useState(false);
@@ -309,7 +362,7 @@ export const useChessEngine = (difficulty: Difficulty = 'medium') => {
     await new Promise(resolve => setTimeout(resolve, delay));
 
     const bestMove = difficulty === 'hard'
-      ? await getStockfishMove(gameRef.current) ?? getBestMove(gameRef.current, difficulty)
+      ? await stockfish.search(gameRef.current) ?? getBestMove(gameRef.current, difficulty)
       : getBestMove(gameRef.current, difficulty);
 
     // If a reset happened while we were thinking, don't apply a stale move.
@@ -374,6 +427,14 @@ export const useChessEngine = (difficulty: Difficulty = 'medium') => {
       makeAIMove();
     }
   }, [turn, isGameOver, makeAIMove]);
+
+  // The worker is kept alive across moves for performance (see
+  // useStockfishWorker above), so it must be explicitly torn down when this
+  // component unmounts — e.g. when the chess gate is replaced by the
+  // portfolio — rather than relying on per-move termination.
+  useEffect(() => {
+    return () => stockfish.terminate();
+  }, [stockfish.terminate]);
 
   return {
     fen,
