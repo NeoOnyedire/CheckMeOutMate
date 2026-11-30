@@ -13,6 +13,7 @@ const projects: Project[] = [
     techStack: ['Python', 'FastAPI', 'SQLAlchemy', 'PostgreSQL', 'ShazamIO', 'LRCLIB', 'Google OAuth', 'PWA'],
     githubUrl: 'https://github.com/NeoOnyedire/InVerse',
     liveUrl: 'https://in-verse-mocha.vercel.app/',
+    logo: '/logos/inverse.png',
     piece: 'queen',
     size: 'large',
   },
@@ -23,6 +24,7 @@ const projects: Project[] = [
     techStack: ['React', 'TypeScript', 'React Router', 'GSAP', 'Tailwind CSS', 'Claude API'],
     githubUrl: 'https://github.com/NeoOnyedire/DevFlow-Academy',
     liveUrl: 'https://dev-flow-academy.vercel.app/',
+    logo: '/logos/devflow.svg',
     piece: 'rook',
     size: 'large',
   },
@@ -33,6 +35,7 @@ const projects: Project[] = [
     techStack: ['React', 'Vite', 'Tailwind CSS', 'Node.js', 'PostgreSQL', 'Spotify API', 'Vercel'],
     githubUrl: 'https://github.com/NeoOnyedire/Vinylist',
     liveUrl: 'https://vinylist-zeta.vercel.app/',
+    logo: '/logos/vinylist.svg',
     piece: 'bishop',
     size: 'medium',
   },
@@ -97,6 +100,34 @@ const cardSizes: { [key: string]: string } = {
 
 // Projects that are live and don't need the "Coming soon" badge
 const LIVE_PROJECTS = ['API Gateway Service', 'DevFlow Academy', 'InVerse', 'Vinylist'];
+
+const ProjectLogo = ({ project, hover = false }: { project: Project; hover?: boolean }) => {
+  const zoom = hover ? 'group-hover:scale-110 transition-transform duration-300' : '';
+  if (project.logo) {
+    return (
+      <div className={`relative w-16 h-16 shrink-0 ${zoom}`}>
+        <img
+          src={project.logo}
+          alt={`${project.name} logo`}
+          className="w-16 h-16 rounded-xl object-cover shadow-lg"
+        />
+        <span
+          title={`${project.piece} piece`}
+          className={`absolute -bottom-2 -right-2 w-6 h-6 rounded-full bg-gradient-to-br ${pieceColors[project.piece]} flex items-center justify-center text-sm text-white shadow-md ring-2 ring-[#1a1a2e]`}
+        >
+          {pieceIcons[project.piece]}
+        </span>
+      </div>
+    );
+  }
+  return (
+    <div
+      className={`w-16 h-16 shrink-0 rounded-xl bg-gradient-to-br ${pieceColors[project.piece]} flex items-center justify-center shadow-lg ${zoom}`}
+    >
+      <span className={`${pieceSizes[project.size]} text-white`}>{pieceIcons[project.piece]}</span>
+    </div>
+  );
+};
 
 export const Projects = () => {
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
@@ -192,13 +223,7 @@ export const Projects = () => {
               >
                 {/* Piece Icon */}
                 <div className="flex items-start justify-between gap-4 mb-4">
-                  <div
-                    className={`w-16 h-16 rounded-xl bg-gradient-to-br ${pieceColors[project.piece]} flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform duration-300`}
-                  >
-                    <span className={`${pieceSizes[project.size]} text-white`}>
-                      {pieceIcons[project.piece]}
-                    </span>
-                  </div>
+                  <ProjectLogo project={project} hover />
                   <div className="flex flex-col items-end gap-2">
                     {!LIVE_PROJECTS.includes(project.name) && (
                       <Badge
@@ -259,13 +284,7 @@ export const Projects = () => {
               >
                 <DialogHeader>
                   <div className="flex items-center gap-4 mb-4">
-                    <div
-                      className={`w-16 h-16 rounded-xl bg-gradient-to-br ${pieceColors[selectedProject.piece]} flex items-center justify-center shadow-lg`}
-                    >
-                      <span className="text-4xl text-white">
-                        {pieceIcons[selectedProject.piece]}
-                      </span>
-                    </div>
+                    <ProjectLogo project={selectedProject} />
                     <div>
                       <DialogTitle className="text-2xl font-bold text-white">
                         {selectedProject.name}
