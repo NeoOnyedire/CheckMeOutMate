@@ -8,11 +8,11 @@ import type { Project } from '@/types';
 const projects: Project[] = [
   {
     id: '1',
-    name: 'E-Commerce Platform',
-    description: 'A full-stack e-commerce solution with real-time inventory management, payment processing, and admin dashboard. Features include user authentication, product search, cart management, and order tracking.',
-    techStack: ['React', 'Node.js', 'MongoDB', 'Stripe', 'Redis'],
-    githubUrl: 'https://github.com/NeoOnyedire',
-    liveUrl: 'https://example.com',
+    name: 'InVerse',
+    description: 'An installable PWA that identifies a song from a short mic clip (or a search) and follows along with time-synced lyrics. Fix the position by tapping a line, jumping between verses and choruses, switching versions (original, remix, live) or nudging the timing. Includes Google sign-in and a public reviews page that stores only a first name, last initial and avatar.',
+    techStack: ['Python', 'FastAPI', 'SQLAlchemy', 'PostgreSQL', 'ShazamIO', 'LRCLIB', 'Google OAuth', 'PWA'],
+    githubUrl: 'https://github.com/NeoOnyedire/InVerse',
+    liveUrl: 'https://in-verse-mocha.vercel.app/',
     piece: 'queen',
     size: 'large',
   },
@@ -96,7 +96,7 @@ const cardSizes: { [key: string]: string } = {
 };
 
 // Projects that are live and don't need the "Coming soon" badge
-const LIVE_PROJECTS = ['API Gateway Service', 'DevFlow Academy'];
+const LIVE_PROJECTS = ['API Gateway Service', 'DevFlow Academy', 'InVerse'];
 
 export const Projects = () => {
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
