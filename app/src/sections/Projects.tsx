@@ -28,11 +28,11 @@ const projects: Project[] = [
   },
   {
     id: '3',
-    name: 'Weather Analytics Dashboard',
-    description: 'Real-time weather data visualization with historical trends, predictive analytics, and location-based alerts. Integrates with multiple weather APIs for comprehensive coverage.',
-    techStack: ['React', 'D3.js', 'Python', 'FastAPI', 'AWS'],
-    githubUrl: 'https://github.com/NeoOnyedire',
-    liveUrl: 'https://example.com',
+    name: 'Vinylist',
+    description: 'A music logging app in the spirit of Letterboxd: sign in with Spotify, log albums, rate them from 0.5 to 5 and get an auto-sorted personal ranking. Includes per-track ratings and favorites, a rating histogram and stats summary, shareable ranking images, and CSV export and backup. Runs entirely on Vercel with serverless API routes and Postgres.',
+    techStack: ['React', 'Vite', 'Tailwind CSS', 'Node.js', 'PostgreSQL', 'Spotify API', 'Vercel'],
+    githubUrl: 'https://github.com/NeoOnyedire/Vinylist',
+    liveUrl: 'https://vinylist-zeta.vercel.app/',
     piece: 'bishop',
     size: 'medium',
   },
@@ -96,7 +96,7 @@ const cardSizes: { [key: string]: string } = {
 };
 
 // Projects that are live and don't need the "Coming soon" badge
-const LIVE_PROJECTS = ['API Gateway Service', 'DevFlow Academy', 'InVerse'];
+const LIVE_PROJECTS = ['API Gateway Service', 'DevFlow Academy', 'InVerse', 'Vinylist'];
 
 export const Projects = () => {
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
