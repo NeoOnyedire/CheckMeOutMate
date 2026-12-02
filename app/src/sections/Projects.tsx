@@ -14,18 +14,8 @@ const projects: Project[] = [
     githubUrl: 'https://github.com/NeoOnyedire/InVerse',
     liveUrl: 'https://in-verse-mocha.vercel.app/',
     logo: '/logos/inverse.png',
+    status: 'Deployed',
     piece: 'queen',
-    size: 'large',
-  },
-  {
-    id: '2',
-    name: 'DevFlow Academy',
-    description: 'A gamified platform for learning Git & GitHub — curated video curriculum with progress tracking, an AI chat assistant (Gitter) for on-demand help, interactive scenario-based practice, weekly coding challenges with a leaderboard, GitHub profile integration for portfolio proof, and a skills dashboard.',
-    techStack: ['React', 'TypeScript', 'React Router', 'GSAP', 'Tailwind CSS', 'Claude API'],
-    githubUrl: 'https://github.com/NeoOnyedire/DevFlow-Academy',
-    liveUrl: 'https://dev-flow-academy.vercel.app/',
-    logo: '/logos/devflow.svg',
-    piece: 'rook',
     size: 'large',
   },
   {
@@ -36,8 +26,21 @@ const projects: Project[] = [
     githubUrl: 'https://github.com/NeoOnyedire/Vinylist',
     liveUrl: 'https://vinylist-zeta.vercel.app/',
     logo: '/logos/vinylist.svg',
+    status: 'In development',
     piece: 'bishop',
     size: 'medium',
+  },
+  {
+    id: '2',
+    name: 'DevFlow Academy',
+    description: 'A gamified platform for learning Git & GitHub — curated video curriculum with progress tracking, an AI chat assistant (Gitter) for on-demand help, interactive scenario-based practice, weekly coding challenges with a leaderboard, GitHub profile integration for portfolio proof, and a skills dashboard.',
+    techStack: ['React', 'TypeScript', 'React Router', 'GSAP', 'Tailwind CSS', 'Claude API'],
+    githubUrl: 'https://github.com/NeoOnyedire/DevFlow-Academy',
+    liveUrl: 'https://dev-flow-academy.vercel.app/',
+    logo: '/logos/devflow.svg',
+    status: 'Deployed',
+    piece: 'rook',
+    size: 'large',
   },
   {
     id: '4',
@@ -70,6 +73,11 @@ const projects: Project[] = [
     size: 'small',
   },
 ];
+
+const statusStyles = (status: string) =>
+  status === 'Deployed'
+    ? 'bg-[#81b64c]/15 text-[#81b64c] border border-[#81b64c]/40'
+    : 'bg-amber-500/15 text-amber-300 border border-amber-500/40';
 
 const pieceIcons: { [key: string]: string } = {
   king: '♔',
@@ -231,7 +239,7 @@ export const Projects = () => {
                     {project.status ? (
                       <Badge
                         variant="secondary"
-                        className="bg-amber-500/15 text-amber-300 border border-amber-500/40 text-[10px] uppercase tracking-wide"
+                        className={`${statusStyles(project.status)} text-[10px] uppercase tracking-wide`}
                       >
                         {project.status}
                       </Badge>
@@ -308,7 +316,7 @@ export const Projects = () => {
                       {selectedProject.status && (
                         <Badge
                           variant="secondary"
-                          className="mt-2 ml-2 bg-amber-500/15 text-amber-300 border border-amber-500/40 uppercase text-[10px] tracking-wide"
+                          className={`mt-2 ml-2 ${statusStyles(selectedProject.status)} uppercase text-[10px] tracking-wide`}
                         >
                           {selectedProject.status}
                         </Badge>
