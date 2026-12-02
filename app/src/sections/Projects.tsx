@@ -62,8 +62,8 @@ const projects: Project[] = [
   {
     id: '6',
     name: 'API Gateway',
-    description: 'A lightweight API gateway in Go that reverse-proxies requests under /api/* to a backend service. Includes request logging middleware (method, path, status, latency), a health-check endpoint, environment-based config and a Docker setup. JWT authentication and error-handling middleware are in progress.',
-    techStack: ['Go', 'Gin', 'Docker', 'Reverse Proxy', 'JWT'],
+    description: 'A lightweight API gateway in Go that reverse-proxies requests under /api/* to a backend service. Includes request logging middleware, a live traffic dashboard (request counts, success rate, latency and a per-second activity chart), a health-check endpoint, environment-based config and a Docker setup. JWT authentication is in progress.',
+    techStack: ['Go', 'Gin', 'Docker', 'Reverse Proxy', 'Live Dashboard'],
     githubUrl: 'https://github.com/NeoOnyedire/api-gateway',
     piece: 'pawn',
     size: 'small',
