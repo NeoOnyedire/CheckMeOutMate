@@ -136,7 +136,7 @@ export const Skills = () => {
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.6 }}
-            className="order-2 lg:order-1"
+            className="order-2 lg:order-1 lg:sticky lg:top-24"
           >
             <div className="glass-card p-4">
               <div className="flex items-center justify-between mb-4">
