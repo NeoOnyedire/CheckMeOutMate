@@ -41,10 +41,12 @@ const projects: Project[] = [
   },
   {
     id: '4',
-    name: 'Chat Application',
-    description: 'Secure messaging platform with end-to-end encryption, file sharing, and group chat capabilities. Features read receipts, typing indicators, and message search.',
-    techStack: ['React Native', 'Firebase', 'Node.js', 'WebRTC'],
-    githubUrl: 'https://github.com/NeoOnyedire',
+    name: 'Fine Soil',
+    description: 'A personal Bible reading companion: one chapter a day with streaks, a bookshelf that fills as you read, Google Calendar sync, meeting preparation and reminders. Installable on iPhone, Android and desktop, works offline, and saves progress to your account when signed in.',
+    techStack: ['JavaScript', 'HTML/CSS', 'Firebase Auth', 'Firestore', 'Google Calendar API', 'PWA'],
+    githubUrl: 'https://github.com/NeoOnyedire/fine-soil-app',
+    liveUrl: 'https://fine-soil-app.web.app/',
+    logo: '/logos/fine-soil.png',
     piece: 'knight',
     size: 'medium',
   },
@@ -99,7 +101,7 @@ const cardSizes: { [key: string]: string } = {
 };
 
 // Projects that are live and don't need the "Coming soon" badge
-const LIVE_PROJECTS = ['API Gateway Service', 'DevFlow Academy', 'InVerse', 'Vinylist'];
+const LIVE_PROJECTS = ['API Gateway Service', 'DevFlow Academy', 'InVerse', 'Vinylist', 'Fine Soil'];
 
 const ProjectLogo = ({ project, hover = false }: { project: Project; hover?: boolean }) => {
   const zoom = hover ? 'group-hover:scale-110 transition-transform duration-300' : '';
