@@ -25,6 +25,7 @@ export interface Project {
   githubUrl: string;
   liveUrl?: string;
   logo?: string;
+  status?: string;
   piece: 'pawn' | 'knight' | 'bishop' | 'rook' | 'queen' | 'king';
   size: 'small' | 'medium' | 'large';
 }

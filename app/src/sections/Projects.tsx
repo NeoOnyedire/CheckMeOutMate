@@ -47,6 +47,7 @@ const projects: Project[] = [
     githubUrl: 'https://github.com/NeoOnyedire/fine-soil-app',
     liveUrl: 'https://fine-soil-app.web.app/',
     logo: '/logos/fine-soil.png',
+    status: 'In testing phase',
     piece: 'knight',
     size: 'medium',
   },
@@ -227,7 +228,14 @@ export const Projects = () => {
                 <div className="flex items-start justify-between gap-4 mb-4">
                   <ProjectLogo project={project} hover />
                   <div className="flex flex-col items-end gap-2">
-                    {!LIVE_PROJECTS.includes(project.name) && (
+                    {project.status ? (
+                      <Badge
+                        variant="secondary"
+                        className="bg-amber-500/15 text-amber-300 border border-amber-500/40 text-[10px] uppercase tracking-wide"
+                      >
+                        {project.status}
+                      </Badge>
+                    ) : !LIVE_PROJECTS.includes(project.name) && (
                       <Badge
                         variant="secondary"
                         className="bg-[#b58863]/20 text-[#f1d6bc] border border-[#b58863]/40 text-[10px] uppercase tracking-wide"
@@ -297,6 +305,14 @@ export const Projects = () => {
                       >
                         {selectedProject.size} Project
                       </Badge>
+                      {selectedProject.status && (
+                        <Badge
+                          variant="secondary"
+                          className="mt-2 ml-2 bg-amber-500/15 text-amber-300 border border-amber-500/40 uppercase text-[10px] tracking-wide"
+                        >
+                          {selectedProject.status}
+                        </Badge>
+                      )}
                     </div>
                   </div>
                 </DialogHeader>
