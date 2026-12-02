@@ -61,10 +61,10 @@ const projects: Project[] = [
   },
   {
     id: '6',
-    name: 'API Gateway Service',
-    description: 'Microservices gateway with rate limiting, authentication, and request routing. Includes monitoring, logging, and automatic failover capabilities.',
-    techStack: ['Go', 'Redis', 'Docker', 'Kubernetes', 'Prometheus'],
-    githubUrl: 'https://github.com/NeoOnyedire',
+    name: 'API Gateway',
+    description: 'A lightweight API gateway in Go that reverse-proxies requests under /api/* to a backend service. Includes request logging middleware (method, path, status, latency), a health-check endpoint, environment-based config and a Docker setup. JWT authentication and error-handling middleware are in progress.',
+    techStack: ['Go', 'Gin', 'Docker', 'Reverse Proxy', 'JWT'],
+    githubUrl: 'https://github.com/NeoOnyedire/api-gateway',
     piece: 'pawn',
     size: 'small',
   },
@@ -101,7 +101,7 @@ const cardSizes: { [key: string]: string } = {
 };
 
 // Projects that are live and don't need the "Coming soon" badge
-const LIVE_PROJECTS = ['API Gateway Service', 'DevFlow Academy', 'InVerse', 'Vinylist', 'Fine Soil'];
+const LIVE_PROJECTS = ['API Gateway', 'DevFlow Academy', 'InVerse', 'Vinylist', 'Fine Soil'];
 
 const ProjectLogo = ({ project, hover = false }: { project: Project; hover?: boolean }) => {
   const zoom = hover ? 'group-hover:scale-110 transition-transform duration-300' : '';
