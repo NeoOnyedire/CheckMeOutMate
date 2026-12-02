@@ -85,7 +85,14 @@ export const About = () => {
             className="space-y-6"
           >
             <div className="glass-card p-8">
-              <h3 className="text-2xl font-bold text-white mb-4">Who Am I?</h3>
+              <div className="flex items-center gap-5 mb-4">
+                <img
+                  src="/neo.jpg"
+                  alt="Neo Onyedire"
+                  className="w-24 h-24 rounded-full object-cover object-top border-2 border-[#81b64c]/60 shadow-[0_0_20px_rgba(129,182,76,0.25)]"
+                />
+                <h3 className="text-2xl font-bold text-white">Who Am I?</h3>
+              </div>
               <div className="space-y-4 text-gray-300 leading-relaxed">
                 <p>
                   I'm <span className="text-[#81b64c] font-semibold">Neo Onyedire</span>, 
